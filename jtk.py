@@ -1672,6 +1672,7 @@ class TextTableBox(tk.Canvas, StorageMixin):
         #
         self.bind('<MouseWheel>', self.on_scroll_)  # tk.Text need it to scroll across canvas.
         self.bind('<1>', lambda evt: self.select_cell(evt.x, evt.y))
+        self.bind('<FocusOut>', self.clear_highlight_)
         self.bind('<Double-1>', self.edit_)
         self._selected = None
         self._edited = tk.Text(self, font=self._font)
@@ -1847,11 +1848,16 @@ class TextTableBox(tk.Canvas, StorageMixin):
         cell = self.find_cell(x, y)
         if cell is None:
             return None
-        if not self._selected is None:
-            self.itemconfig(self._selected.rid, fill='')
+        self.focus_set()
+        self.clear_highlight_()
         self.itemconfig(cell.rid, fill='green')
         self._selected = cell
         return cell
+
+    def clear_highlight_(self, evt=None):
+        # Editing and menu commands still need the target after focus moves.
+        if self._selected is not None:
+            self.itemconfig(self._selected.rid, fill='')
 
     def grid_to_cell(self, grid_id):
         for row in self._table:
